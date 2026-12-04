@@ -1,1 +1,48 @@
-# GitHubDriven\n\n## Overview\nGitHubDriven automates the extraction, summarization, and generation of technical documentation for any GitHub repository. Leveraging Google Gemini (and optional Groq) large‑language models, it fetches a repository's README and About, produces concise summaries, and creates a full‑featured README.\n\n## Tech Stack\n- **Languages**: Python 3.10+\n- **APIs**: GitHub REST API via PyGithub, Google Gemini (genai), Groq (optional)\n- **Environment**: dotenv for configuration\n- **Packaging**: Standard Python scripts\n\n## Architecture & Features\n1. **Credential Management** – Loads `GITHUB_TOKEN`, `GEMINI_API_KEY`, and optional `GROQ_API_KEY` from `.env`.\n2. **Model Selection** – Dynamically selects the latest Gemini‑3 model, falling back to any Gemini model; optionally switches to Groq's GPT‑OSS‑120B.\n3. **Data Retrieval** – Uses PyGithub to fetch repository metadata (About) and README content, minimizing token usage.\n4. **Prompt Engineering** – Constructs concise prompts to guide the LLM in generating a project summary and a complete README.\n5. **Output Generation** – Returns structured JSON with `about` (≤100 chars) and a full Markdown README.\n\n## Quick Setup\n```bash\n# Clone the repo\ngit clone https://github.com/youruser/GitHubDriven.git\ncd GitHubDriven\n\n# Create a virtual environment\npython -m venv venv && source venv/bin/activate\n\n# Install dependencies\npip install -r requirements.txt\n\n# Set environment variables\ncp .env.example .env\n# edit .env with your GITHUB_TOKEN, GEMINI_API_KEY, optional GROQ_API_KEY\n\n# Run the script\npython audit_portfolio.py <owner>/<repo>\n```\n\n## License\nMIT License.
+# GitHubDriven
+
+## Overview
+GitHubDriven is an automated portfolio manager and technical documentation generator. Leveraging Google Gemini and Groq, it scans your GitHub repositories to automatically generate professional READMEs, update descriptions (About), standardize repository names, and rank your projects based on technical complexity.
+
+## Tech Stack
+- **Languages**: Python 3.10+
+- **APIs**: GitHub REST API (PyGithub), Google GenAI SDK, Groq SDK
+- **Environment**: `python-dotenv` for credential management
+- **Execution**: Native Python scripts for CLI automation
+
+## Architecture & Features
+1. **Dual-Mode Processing**: 
+   - *Deep Scan (`generate_about.py`)*: Parses the entire codebase, truncates large files to avoid API token limits, and writes complete Markdown documentation.
+   - *Audit Mode (`audit_portfolio.py`)*: Lightweight scan (README/About only) to rank repositories, evaluate visibility (Public/Private), and standardize names to PascalCase.
+2. **Dynamic LLM Engine**: Automatically fetches the latest `gemini-3` model from Google's API during startup.
+3. **Fail-Safe Fallback**: Implements a circuit breaker that bypasses Google's API during 503 Outages and seamlessly routes the payload to Groq (Llama 3.3 70B).
+4. **Automated Version Control**: Interacts directly with the GitHub API to update repository metadata and commit README files without manual git operations.
+
+## Quick Setup
+
+```bash
+# Clone the repo
+git clone [https://github.com/joaosens/GitHubDriven.git](https://github.com/joaosens/GitHubDriven.git)
+cd GitHubDriven
+
+# Create a virtual environment
+python -m venv .venv 
+source .venv/bin/activate  # On Windows use: .venv\Scripts\activate
+
+# Install dependencies
+pip install PyGithub google-genai groq python-dotenv
+
+# Set environment variables
+# Create a .env file and add your tokens:
+# GITHUB_TOKEN=ghp_...
+# GEMINI_API_KEY=AIzaSy...
+# GROQ_API_KEY=gsk_...
+
+# Run the documentation generator
+python generate_about.py
+
+# Run the portfolio auditor & ranker
+python audit_portfolio.py
+```
+
+License
+MIT License
